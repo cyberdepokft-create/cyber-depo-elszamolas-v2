@@ -1,0 +1,9 @@
+{
+  "name": "cyber-depo-elszamolas-netlify",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^6.4.0"
+  }
+}

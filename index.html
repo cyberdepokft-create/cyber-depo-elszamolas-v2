@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Cyber Depo – Elszámolások</title>
+  <meta name="theme-color" content="#0ea5e9"/>
+  <link rel="manifest" href="/site.webmanifest"/>
+  <link rel="icon" href="/favicon.ico"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#121a33; --muted:#92a0c6; --text:#eaf0ff;
+      --line:rgba(255,255,255,.08); --accent:#22c55e; --danger:#ef4444; --info:#38bdf8;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    body{ margin:0; background:linear-gradient(180deg, #070a14, var(--bg)); color:var(--text); }
+    a{ color:inherit; }
+    .wrap{ max-width:1100px; margin:0 auto; padding:20px; }
+    header{ display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .logo{ width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg, #22c55e, #38bdf8); box-shadow:var(--shadow); }
+    h1{ font-size:20px; margin:0; }
+    .sub{ color:var(--muted); font-size:13px; margin-top:2px; }
+    .pill{ font-size:12px; padding:6px 10px; border:1px solid var(--line); border-radius:999px; color:var(--muted); display:inline-flex; gap:8px; align-items:center;}
+    .dot{ width:8px; height:8px; border-radius:99px; background:var(--danger); }
+    .dot.ok{ background:var(--accent); }
+    .dot.mid{ background:#f59e0b; }
+    .grid{ display:grid; grid-template-columns: 380px 1fr; gap:16px; margin-top:16px; }
+    @media (max-width: 980px){ .grid{ grid-template-columns: 1fr; } }
+    .card{ background:rgba(18,26,51,.85); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+    .card h2{ font-size:14px; margin:0; padding:14px 16px; border-bottom:1px solid var(--line); color:#cfe0ff; }
+    .card .body{ padding:16px; }
+    label{ display:block; font-size:12px; color:var(--muted); margin:10px 0 6px; }
+    input, select, textarea{
+      width:100%; box-sizing:border-box;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px 12px;
+      color:var(--text);
+      outline:none;
+    }
+    input:focus, select:focus, textarea:focus{ border-color: rgba(56,189,248,.6); box-shadow: 0 0 0 4px rgba(56,189,248,.12); }
+    .row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    button{
+      cursor:pointer;
+      border:none;
+      border-radius:12px;
+      padding:10px 12px;
+      color:#08101f;
+      background:var(--info);
+      font-weight:700;
+    }
+    button.secondary{ background:rgba(255,255,255,.08); color:var(--text); border:1px solid var(--line); }
+    button.danger{ background:var(--danger); color:#fff; }
+    button.ok{ background:var(--accent); color:#05210f; }
+    button:disabled{ opacity:.55; cursor:not-allowed; }
+    .actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .notice{ margin-top:12px; color:var(--muted); font-size:12px; line-height:1.5; }
+    table{ width:100%; border-collapse:collapse; }
+    th, td{ text-align:left; padding:10px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th{ font-size:12px; color:var(--muted); font-weight:600; }
+    td{ font-size:13px; }
+    .kpi{ display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
+    @media (max-width: 600px){ .kpi{ grid-template-columns:1fr; } }
+    .kpi .box{ padding:12px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.03); }
+    .kpi .big{ font-size:18px; font-weight:800; margin-top:4px; }
+    .muted{ color:var(--muted); }
+    .loginWrap{ max-width:520px; margin:40px auto; }
+    .hide{ display:none !important; }
+    .topActions{ display:flex; gap:10px; flex-wrap:wrap; }
+    .toast{
+      position:fixed; right:16px; bottom:16px; max-width:360px;
+      background:rgba(18,26,51,.95); border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+      box-shadow:var(--shadow); color:var(--text); font-size:13px; opacity:0; transform: translateY(10px);
+      transition: all .18s ease;
+    }
+    .toast.show{ opacity:1; transform: translateY(0); }
+    .small{ font-size:12px; }
+    .tag{ display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:999px; border:1px solid var(--line); font-size:12px; color:var(--muted); }
+    .tag.in{ border-color: rgba(34,197,94,.35); color:#bff3d0; }
+    .tag.out{ border-color: rgba(239,68,68,.35); color:#ffd0d0; }
+    .right{ text-align:right; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Cyber Depo – Elszámolások</h1>
+          <div class="sub">GitHub + Netlify (0 kézi beállítás az appban) • Több eszközös szinkron automatikusan</div>
+        </div>
+      </div>
+      <div class="topActions">
+        <span class="pill" id="syncPill"><span class="dot" id="syncDot"></span><span id="syncText">Szinkron: ellenőrzés…</span></span>
+        <button class="secondary hide" id="logoutBtn">Kilépés</button>
+      </div>
+    </header>
+
+    <div class="loginWrap card" id="loginCard">
+      <h2>Belépés</h2>
+      <div class="body">
+        <div class="notice">
+          Belépés után megnyílik az app. Az adatok automatikusan szinkronizálódnak, ha a Netlify API elérhető.
+        </div>
+        <label>Felhasználó</label>
+        <input id="user" placeholder="cyberdepo" autocomplete="username"/>
+        <label>Jelszó</label>
+        <input id="pass" type="password" autocomplete="current-password"/>
+        <div class="actions">
+          <button id="loginBtn">Belépés</button>
+        </div>
+        <div class="notice small">
+          Alapértelmezett belépés: <b>cyberdepo</b> / <b>123321rewREW</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid hide" id="appGrid">
+      <div class="card">
+        <h2>Új tétel</h2>
+        <div class="body">
+          <div class="row">
+            <div>
+              <label>Dátum</label>
+              <input id="date" type="date"/>
+            </div>
+            <div>
+              <label>Típus</label>
+              <select id="type">
+                <option value="in">Bevétel</option>
+                <option value="out">Kiadás</option>
+              </select>
+            </div>
+          </div>
+          <label>Partner / Megnevezés</label>
+          <input id="partner" placeholder="pl. XY Kft."/>
+          <div class="row">
+            <div>
+              <label>Összeg (HUF)</label>
+              <input id="amount" type="number" inputmode="numeric" placeholder="0"/>
+            </div>
+            <div>
+              <label>Kategória (opcionális)</label>
+              <input id="category" placeholder="pl. üzemanyag"/>
+            </div>
+          </div>
+          <label>Megjegyzés</label>
+          <textarea id="note" rows="3" placeholder="opcionális"></textarea>
+
+          <div class="actions">
+            <button class="ok" id="addBtn">Hozzáadás</button>
+            <button class="secondary" id="resetBtn">Űrlap törlése</button>
+          </div>
+
+          <div class="notice">
+            Tipp: ha offline vagy, a mentések helyben tárolódnak, és amikor újra elérhető az API, automatikusan feltöltjük.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Áttekintés</h2>
+        <div class="body">
+          <div class="kpi">
+            <div class="box">
+              <div class="muted">Bevétel</div>
+              <div class="big" id="kpiIn">0</div>
+            </div>
+            <div class="box">
+              <div class="muted">Kiadás</div>
+              <div class="big" id="kpiOut">0</div>
+            </div>
+            <div class="box">
+              <div class="muted">Egyenleg</div>
+              <div class="big" id="kpiBal">0</div>
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:14px">
+            <button class="secondary" id="exportBtn">Export (JSON)</button>
+            <button class="secondary" id="importBtn">Import (JSON)</button>
+            <button class="danger" id="clearBtn">Minden törlése</button>
+            <button class="secondary" id="forcePullBtn">Felhő → Letöltés</button>
+            <button class="secondary" id="forcePushBtn">Felhő → Feltöltés</button>
+          </div>
+
+          <div class="notice small">
+            Szinkron stratégia: “legfrissebb nyer” (last-write-wins). Ha két eszköz egyszerre szerkeszt, a frissebb mentés lesz érvényes.
+          </div>
+
+          <div style="margin-top:14px; overflow:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Dátum</th>
+                  <th>Típus</th>
+                  <th>Partner</th>
+                  <th class="right">Összeg</th>
+                  <th>Megjegyzés</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="notice small" id="meta"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input id="filePicker" type="file" accept="application/json" class="hide"/>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // ====== Hard-coded login (simple) ======
+  const DEFAULT_USER = "cyberdepo";
+  const DEFAULT_PASS = "123321rewREW";
+
+  const el = (id) => document.getElementById(id);
+
+  const syncDot = el("syncDot");
+  const syncText = el("syncText");
+  const loginCard = el("loginCard");
+  const appGrid = el("appGrid");
+  const logoutBtn = el("logoutBtn");
+
+  const userI = el("user");
+  const passI = el("pass");
+  const loginBtn = el("loginBtn");
+
+  const dateI = el("date");
+  const typeI = el("type");
+  const partnerI = el("partner");
+  const amountI = el("amount");
+  const categoryI = el("category");
+  const noteI = el("note");
+
+  const addBtn = el("addBtn");
+  const resetBtn = el("resetBtn");
+
+  const tbody = el("tbody");
+  const kpiIn = el("kpiIn");
+  const kpiOut = el("kpiOut");
+  const kpiBal = el("kpiBal");
+  const meta = el("meta");
+
+  const exportBtn = el("exportBtn");
+  const importBtn = el("importBtn");
+  const clearBtn = el("clearBtn");
+  const forcePullBtn = el("forcePullBtn");
+  const forcePushBtn = el("forcePushBtn");
+  const filePicker = el("filePicker");
+
+  const toast = el("toast");
+  let toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+  }
+
+  function fmt(n){
+    try { return new Intl.NumberFormat("hu-HU").format(n); }
+    catch(e){ return String(n); }
+  }
+
+  // ====== State ======
+  const LS_SESSION = "cd_session_v1";
+  const LS_USER = "cd_user_v1";
+
+  function stateKey(user){ return `cd_state_v1_${user}`; }
+
+  function blankState(){
+    return { version: 1, updatedAt: 0, entries: [] };
+  }
+
+  let currentUser = null;
+  let state = blankState();
+
+  // ====== Sync ======
+  let apiOnline = false;
+  let syncing = false;
+  let pushTimer = null;
+  const PULL_INTERVAL_MS = 30000;
+
+  function setSyncBadge(status, text){
+    syncDot.classList.remove("ok", "mid");
+    if(status === "ok"){ syncDot.classList.add("ok"); }
+    else if(status === "mid"){ syncDot.classList.add("mid"); }
+    syncText.textContent = text;
+  }
+
+  async function apiHealth(){
+    try{
+      const r = await fetch("/api/health", { cache: "no-store" });
+      if(!r.ok) throw new Error("health not ok");
+      const j = await r.json();
+      return !!j.ok;
+    }catch(e){
+      return false;
+    }
+  }
+
+  async function remoteGet(){
+    const r = await fetch(`/api/state?user=${encodeURIComponent(currentUser)}`, { cache: "no-store" });
+    if(!r.ok) throw new Error("remote get failed");
+    return await r.json();
+  }
+
+  async function remotePut(payload){
+    const r = await fetch(`/api/state`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if(!r.ok) throw new Error("remote put failed");
+    return await r.json();
+  }
+
+  function loadLocal(){
+    const raw = localStorage.getItem(stateKey(currentUser));
+    if(!raw) return blankState();
+    try{
+      const j = JSON.parse(raw);
+      if(!j || typeof j !== "object") return blankState();
+      if(!Array.isArray(j.entries)) j.entries = [];
+      if(typeof j.updatedAt !== "number") j.updatedAt = 0;
+      return j;
+    }catch(e){
+      return blankState();
+    }
+  }
+
+  function saveLocal(){
+    localStorage.setItem(stateKey(currentUser), JSON.stringify(state));
+  }
+
+  function bumpUpdated(){
+    state.updatedAt = Date.now();
+  }
+
+  function schedulePush(reason){
+    if(!apiOnline) return;
+    if(pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => pushNow(reason), 800);
+  }
+
+  async function pushNow(reason){
+    if(!apiOnline || syncing) return;
+    syncing = true;
+    try{
+      setSyncBadge("mid", `Szinkron: feltöltés… (${reason})`);
+      await remotePut({ user: currentUser, state, updatedAt: state.updatedAt });
+      setSyncBadge("ok", "Szinkron: kész");
+    }catch(e){
+      apiOnline = false;
+      setSyncBadge(null, "Szinkron: offline");
+    }finally{
+      syncing = false;
+    }
+  }
+
+  function applyState(newState){
+    state = newState;
+    saveLocal();
+    render();
+  }
+
+  async function pullNow(reason){
+    if(!apiOnline || syncing) return;
+    syncing = true;
+    try{
+      setSyncBadge("mid", `Szinkron: letöltés… (${reason})`);
+      const remote = await remoteGet(); // { state, updatedAt }
+      const remoteState = remote && remote.state ? remote.state : blankState();
+      if(typeof remoteState.updatedAt !== "number") remoteState.updatedAt = 0;
+
+      const local = loadLocal();
+
+      // Last-write-wins
+      if(remoteState.updatedAt > local.updatedAt){
+        applyState(remoteState);
+        setSyncBadge("ok", "Szinkron: letöltve");
+      } else if(local.updatedAt > remoteState.updatedAt){
+        // local is newer -> push it
+        state = local;
+        saveLocal();
+        await remotePut({ user: currentUser, state, updatedAt: state.updatedAt });
+        setSyncBadge("ok", "Szinkron: feltöltve");
+      } else {
+        // equal
+        state = local;
+        saveLocal();
+        setSyncBadge("ok", "Szinkron: naprakész");
+      }
+    }catch(e){
+      apiOnline = false;
+      setSyncBadge(null, "Szinkron: offline");
+    }finally{
+      syncing = false;
+    }
+  }
+
+  async function initSync(){
+    setSyncBadge("mid", "Szinkron: ellenőrzés…");
+    apiOnline = await apiHealth();
+    if(apiOnline){
+      setSyncBadge("mid", "Szinkron: indítás…");
+      await pullNow("indítás");
+      // poll
+      setInterval(async () => {
+        if(!currentUser) return;
+        // re-check health lightly
+        const ok = await apiHealth();
+        apiOnline = ok;
+        if(ok) await pullNow("frissítés");
+        else setSyncBadge(null, "Szinkron: offline");
+      }, PULL_INTERVAL_MS);
+    } else {
+      setSyncBadge(null, "Szinkron: offline (helyi mentés)");
+      // retry health periodically
+      setInterval(async () => {
+        if(!currentUser) return;
+        const ok = await apiHealth();
+        apiOnline = ok;
+        if(ok){
+          showToast("API elérhető – szinkron indítása");
+          await pullNow("visszajött");
+        }
+      }, 15000);
+    }
+  }
+
+  // ====== UI / Render ======
+  function render(){
+    const entries = [...state.entries].sort((a,b) => (b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0));
+    let sumIn = 0, sumOut = 0;
+    for(const e of entries){
+      const amt = Number(e.amount||0);
+      if(e.type === "in") sumIn += amt;
+      else sumOut += amt;
+    }
+    kpiIn.textContent = fmt(sumIn);
+    kpiOut.textContent = fmt(sumOut);
+    kpiBal.textContent = fmt(sumIn - sumOut);
+
+    tbody.innerHTML = "";
+    for(const e of entries){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(e.date || "")}</td>
+        <td>${e.type === "in" ? `<span class="tag in"><span class="dot ok"></span>Bevétel</span>` : `<span class="tag out"><span class="dot"></span>Kiadás</span>`}</td>
+        <td>
+          <div><b>${escapeHtml(e.partner || "")}</b></div>
+          <div class="muted small">${escapeHtml(e.category || "")}</div>
+        </td>
+        <td class="right"><b>${fmt(Number(e.amount||0))}</b></td>
+        <td>${escapeHtml(e.note || "")}</td>
+        <td class="right">
+          <button class="secondary" data-edit="${e.id}">Szerk</button>
+          <button class="danger" data-del="${e.id}" style="margin-left:8px">Törlés</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    meta.textContent = `Tételek: ${entries.length} • Utolsó mentés: ${state.updatedAt ? new Date(state.updatedAt).toLocaleString("hu-HU") : "—"}`;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  function resetForm(){
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth()+1).padStart(2,"0");
+    const dd = String(today.getDate()).padStart(2,"0");
+    dateI.value = `${yyyy}-${mm}-${dd}`;
+    typeI.value = "in";
+    partnerI.value = "";
+    amountI.value = "";
+    categoryI.value = "";
+    noteI.value = "";
+  }
+
+  function addEntry(){
+    const date = dateI.value.trim();
+    const type = typeI.value;
+    const partner = partnerI.value.trim();
+    const amount = Number(amountI.value);
+    const category = categoryI.value.trim();
+    const note = noteI.value.trim();
+
+    if(!date){ showToast("Kérlek add meg a dátumot"); return; }
+    if(!partner){ showToast("Kérlek add meg a partnert / megnevezést"); return; }
+    if(!Number.isFinite(amount) || amount === 0){ showToast("Kérlek adj meg összeget (nem lehet 0)"); return; }
+
+    const entry = {
+      id: cryptoRandomId(),
+      createdAt: Date.now(),
+      date, type, partner, amount, category, note
+    };
+
+    state.entries.push(entry);
+    bumpUpdated();
+    saveLocal();
+    render();
+    schedulePush("tétel hozzáadás");
+    resetForm();
+  }
+
+  function delEntry(id){
+    const before = state.entries.length;
+    state.entries = state.entries.filter(e => e.id !== id);
+    if(state.entries.length !== before){
+      bumpUpdated();
+      saveLocal();
+      render();
+      schedulePush("törlés");
+    }
+  }
+
+  function editEntry(id){
+    const e = state.entries.find(x => x.id === id);
+    if(!e) return;
+    // fill form
+    dateI.value = e.date || "";
+    typeI.value = e.type || "in";
+    partnerI.value = e.partner || "";
+    amountI.value = e.amount || "";
+    categoryI.value = e.category || "";
+    noteI.value = e.note || "";
+    // remove old and re-add as new on save
+    delEntry(id);
+    showToast("Szerkesztés: módosítsd az adatokat és nyomj Hozzáadás-t");
+  }
+
+  function cryptoRandomId(){
+    // short id
+    const a = new Uint8Array(8);
+    crypto.getRandomValues(a);
+    return Array.from(a).map(b => b.toString(16).padStart(2,"0")).join("");
+  }
+
+  // ====== Export/Import ======
+  function exportJSON(){
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cyberdepo-elszamolas-${currentUser}-${Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSONFile(file){
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try{
+        const j = JSON.parse(String(reader.result||""));
+        if(!j || typeof j !== "object" || !Array.isArray(j.entries)){
+          showToast("Érvénytelen fájl");
+          return;
+        }
+        state = j;
+        if(typeof state.updatedAt !== "number") state.updatedAt = Date.now();
+        saveLocal();
+        render();
+        showToast("Import kész");
+        schedulePush("import");
+      }catch(e){
+        showToast("Nem sikerült beolvasni");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ====== Login / Session ======
+  function isLoggedIn(){
+    const raw = localStorage.getItem(LS_SESSION);
+    const u = localStorage.getItem(LS_USER);
+    return raw === "1" && !!u;
+  }
+
+  function showApp(){
+    loginCard.classList.add("hide");
+    appGrid.classList.remove("hide");
+    logoutBtn.classList.remove("hide");
+  }
+
+  function showLogin(){
+    loginCard.classList.remove("hide");
+    appGrid.classList.add("hide");
+    logoutBtn.classList.add("hide");
+  }
+
+  function doLogin(){
+    const u = userI.value.trim() || DEFAULT_USER;
+    const p = passI.value;
+    if(u === DEFAULT_USER && p === DEFAULT_PASS){
+      currentUser = u;
+      localStorage.setItem(LS_SESSION, "1");
+      localStorage.setItem(LS_USER, u);
+      showApp();
+      // load state
+      state = loadLocal();
+      if(!state.entries) state.entries = [];
+      render();
+      resetForm();
+      initSync();
+      showToast("Belépve");
+    }else{
+      showToast("Hibás felhasználó/jelszó");
+    }
+  }
+
+  function doLogout(){
+    localStorage.removeItem(LS_SESSION);
+    localStorage.removeItem(LS_USER);
+    currentUser = null;
+    state = blankState();
+    showLogin();
+    setSyncBadge(null, "Szinkron: —");
+    showToast("Kiléptél");
+  }
+
+  // ====== Events ======
+  loginBtn.addEventListener("click", doLogin);
+  passI.addEventListener("keydown", (e) => { if(e.key === "Enter") doLogin(); });
+  logoutBtn.addEventListener("click", doLogout);
+
+  addBtn.addEventListener("click", addEntry);
+  resetBtn.addEventListener("click", resetForm);
+
+  tbody.addEventListener("click", (e) => {
+    const t = e.target;
+    if(!(t instanceof HTMLElement)) return;
+    const del = t.getAttribute("data-del");
+    const edit = t.getAttribute("data-edit");
+    if(del){
+      if(confirm("Biztosan törlöd ezt a tételt?")) delEntry(del);
+    }else if(edit){
+      editEntry(edit);
+    }
+  });
+
+  exportBtn.addEventListener("click", exportJSON);
+  importBtn.addEventListener("click", () => filePicker.click());
+  filePicker.addEventListener("change", () => {
+    const f = filePicker.files && filePicker.files[0];
+    if(f) importJSONFile(f);
+    filePicker.value = "";
+  });
+
+  clearBtn.addEventListener("click", () => {
+    if(!confirm("Biztosan törlöd az ÖSSZES tételt?")) return;
+    state = blankState();
+    bumpUpdated();
+    saveLocal();
+    render();
+    schedulePush("clear");
+  });
+
+  forcePullBtn.addEventListener("click", async () => {
+    if(!apiOnline){ showToast("Offline – nem elérhető"); return; }
+    await pullNow("kézi letöltés");
+    showToast("Letöltve");
+  });
+
+  forcePushBtn.addEventListener("click", async () => {
+    if(!apiOnline){ showToast("Offline – nem elérhető"); return; }
+    bumpUpdated();
+    saveLocal();
+    await pushNow("kézi feltöltés");
+    showToast("Feltöltve");
+  });
+
+  // ====== Boot ======
+  resetForm();
+  if(isLoggedIn()){
+    currentUser = localStorage.getItem(LS_USER) || DEFAULT_USER;
+    userI.value = currentUser;
+    showApp();
+    state = loadLocal();
+    render();
+    initSync();
+  }else{
+    userI.value = DEFAULT_USER;
+    showLogin();
+    setSyncBadge(null, "Szinkron: —");
+  }
+})();
+</script>
+</body>
+</html>
